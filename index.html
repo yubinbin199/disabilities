@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>身心障碍者工资计算</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 32px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .header-left {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .search-input {
+            width: 200px;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .date-input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add {
+            background: #ff4d4f;
+            color: white;
+            border: 2px solid #ff4d4f;
+        }
+
+        .btn-add:hover {
+            background: #ff7875;
+            border-color: #ff7875;
+        }
+
+        .btn-result {
+            background: #1890ff;
+            color: white;
+        }
+
+        .btn-result:hover {
+            background: #40a9ff;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            padding: 24px 32px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 2500px;
+        }
+
+        thead {
+            background: #fafafa;
+        }
+
+        th {
+            padding: 16px 12px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #f0f0f0;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #f5f5f5;
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        td {
+            padding: 16px 12px;
+            font-size: 14px;
+            color: #666;
+            position: relative;
+        }
+
+        .employee-cell {
+            position: relative;
+            min-width: 150px;
+        }
+
+        .employee-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .employee-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .employee-details {
+            flex: 1;
+        }
+
+        .employee-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .employee-date {
+            font-size: 12px;
+            color: #1890ff;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            background: #ff4d4f;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #ff7875;
+            transform: scale(1.1);
+        }
+
+        tbody tr:hover .delete-btn {
+            display: flex;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+        }
+
+        .input-field.highlighted {
+            background: #e6f7ff;
+        }
+
+        select.input-field {
+            cursor: pointer;
+        }
+
+        textarea.input-field {
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.5;
+            min-height: 60px;
+        }
+
+        textarea.remark-field {
+            min-width: 250px;
+            min-height: 100px;
+            font-size: 13px;
+            padding: 10px 12px;
+        }
+
+        .new-row {
+            background: #fff7e6 !important;
+        }
+
+        .new-row td {
+            border-top: 2px solid #ffa940;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .header {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .header-left {
+                flex-wrap: wrap;
+                width: 100%;
+            }
+
+            .search-input {
+                flex: 1;
+                min-width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="header-left">
+                <div class="header-title">新工资计算请求</div>
+                <input type="text" class="search-input" placeholder="搜索姓名" id="search-input">
+                <input type="month" class="date-input" id="month-input" value="2025-11">
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-add" onclick="addEmployee()">
+                    ➕ 新增员工
+                </button>
+                <button class="btn btn-result">
+                    生成计算结果
+                </button>
+            </div>
+        </div>
+
+        <!-- 表格 -->
+        <div class="table-wrapper">
+            <table id="salary-table">
+                <thead>
+                    <tr>
+                        <th>全名</th>
+                        <th>离职日期</th>
+                        <th>社保缴纳规则</th>
+                        <th>出勤天数(天)</th>
+                        <th>缺勤时间(小时)</th>
+                        <th>其他时间(小时)</th>
+                        <th>事假时间(小时)</th>
+                        <th>病假时间(小时)</th>
+                        <th>其他应发(元/月)</th>
+                        <th>年度奖金</th>
+                        <th>补偿金(免税 元/月)</th>
+                        <th>个人所得税(元/月)</th>
+                        <th>补扣项目(元/月)</th>
+                        <th>年假折算时间(天)</th>
+                        <th>社保基数(元/月)</th>
+                        <th>公积金基数(元/月)</th>
+                        <th>备注</th>
+                    </tr>
+                </thead>
+                <tbody id="employee-tbody">
+                    <!-- 初始示例数据 -->
+                    <tr data-is-new="false">
+                        <td class="employee-cell">
+                            <div class="employee-info">
+                                <div class="employee-avatar">卢</div>
+                                <div class="employee-details">
+                                    <div class="employee-name">卢昕</div>
+                                    <div class="employee-date">Join 2025/10/10</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><input type="date" class="input-field" placeholder="请选择日期"></td>
+                        <td>
+                            <select class="input-field">
+                                <option value="">请选择</option>
+                                <option value="none">不缴纳</option>
+                                <option value="normal" selected>正常缴纳</option>
+                                <option value="double">双倍缴纳</option>
+                            </select>
+                        </td>
+                        <td><input type="number" class="input-field" value="21.75" step="0.01"></td>
+                        <td><input type="number" class="input-field" value="0" step="0.01"></td>
+                        <td><input type="number" class="input-field" value="0" step="0.01"></td>
+                        <td><input type="number" class="input-field" value="0" step="0.01"></td>
+                        <td><input type="number" class="input-field" value="0" step="0.01"></td>
+                        <td><input type="number" class="input-field" value="0" step="0.01"></td>
+                        <td><input type="number" class="input-field" value="0" step="0.01"></td>
+                        <td><input type="number" class="input-field" value="0" step="0.01"></td>
+                        <td><input type="number" class="input-field" value="0" step="0.01"></td>
+                        <td><input type="number" class="input-field" value="0" step="0.01"></td>
+                        <td><input type="number" class="input-field" value="0" step="0.01"></td>
+                        <td><input type="number" class="input-field" value="30000" step="1"></td>
+                        <td><input type="number" class="input-field" value="35000" step="1"></td>
+                        <td><textarea class="input-field remark-field" rows="4" placeholder="备注信息"></textarea></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 员工ID计数器
+        let employeeIdCounter = 1;
+
+        // 添加员工函数
+        function addEmployee() {
+            const tbody = document.getElementById('employee-tbody');
+            const newRow = document.createElement('tr');
+            newRow.className = 'new-row';
+            newRow.id = `employee-${employeeIdCounter}`;
+            newRow.setAttribute('data-is-new', 'true');
+
+            // 生成新员工的初始名称
+            const newName = `新员工${employeeIdCounter}`;
+            
+            // 默认备注内容：入职时间、证件号、招商银行开户行、银行卡号、月薪
+            const defaultRemark = `入职时间：
+证件号：
+招商银行开户行：
+银行卡号：
+月薪：3523.3`;
+
+            newRow.innerHTML = `
+                <td class="employee-cell">
+                    <button class="delete-btn" onclick="deleteEmployee('${newRow.id}')" title="删除">✕</button>
+                    <div class="employee-info">
+                        <div class="employee-avatar">新</div>
+                        <div class="employee-details">
+                            <input type="text" 
+                                   class="input-field employee-name" 
+                                   value="${newName}" 
+                                   placeholder="请输入姓名"
+                                   style="font-weight: 600;">
+                        </div>
+                    </div>
+                </td>
+                <td><input type="date" class="input-field highlighted" placeholder="请选择日期"></td>
+                <td>
+                    <select class="input-field highlighted">
+                        <option value="">请选择</option>
+                        <option value="none">不缴纳</option>
+                        <option value="normal">正常缴纳</option>
+                        <option value="double">双倍缴纳</option>
+                        <option value="social-only" selected>只交社保</option>
+                    </select>
+                </td>
+                <td><input type="number" class="input-field highlighted" value="21.75" step="0.01"></td>
+                <td><input type="number" class="input-field highlighted" value="0" step="0.01"></td>
+                <td><input type="number" class="input-field highlighted" value="0" step="0.01"></td>
+                <td><input type="number" class="input-field highlighted" value="0" step="0.01"></td>
+                <td><input type="number" class="input-field highlighted" value="0" step="0.01"></td>
+                <td><input type="number" class="input-field highlighted" value="0" step="0.01"></td>
+                <td><input type="number" class="input-field highlighted" value="0" step="0.01"></td>
+                <td><input type="number" class="input-field highlighted" value="0" step="0.01"></td>
+                <td><input type="number" class="input-field highlighted" value="0" step="0.01"></td>
+                <td><input type="number" class="input-field highlighted" value="0" step="0.01"></td>
+                <td><input type="number" class="input-field highlighted" value="0" step="0.01"></td>
+                <td><input type="number" class="input-field highlighted" value="7460" step="1"></td>
+                <td><input type="number" class="input-field highlighted" value="0" step="1"></td>
+                <td><textarea class="input-field highlighted remark-field" rows="6" placeholder="备注信息">${defaultRemark}</textarea></td>
+            `;
+
+            tbody.appendChild(newRow);
+            employeeIdCounter++;
+
+            // 显示通知
+            showNotification('✅ 新员工已添加', 'success');
+
+            // 自动聚焦到姓名输入框
+            setTimeout(() => {
+                const nameInput = newRow.querySelector('.employee-name');
+                nameInput.focus();
+                nameInput.select();
+            }, 100);
+
+            // 滚动到新添加的行
+            setTimeout(() => {
+                newRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 200);
+        }
+
+        // 删除员工函数
+        function deleteEmployee(rowId) {
+            if (confirm('确定要删除这位员工吗？')) {
+                const row = document.getElementById(rowId);
+                row.style.transition = 'all 0.3s ease';
+                row.style.opacity = '0';
+                row.style.transform = 'translateX(-20px)';
+                
+                setTimeout(() => {
+                    row.remove();
+                    showNotification('✅ 员工已删除', 'info');
+                }, 300);
+            }
+        }
+
+        // 搜索功能
+        document.getElementById('search-input').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#employee-tbody tr');
+            
+            rows.forEach(row => {
+                const nameCell = row.querySelector('.employee-name');
+                const nameText = nameCell ? nameCell.value || nameCell.textContent : '';
+                
+                if (nameText.toLowerCase().includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 16px 24px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 600;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+
+            const colors = {
+                success: '#52c41a',
+                info: '#1890ff',
+                warning: '#faad14',
+                error: '#ff4d4f'
+            };
+
+            notification.style.background = colors[type] || colors.info;
+            notification.textContent = message;
+
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(400px); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // 高亮效果：输入时移除高亮
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('highlighted')) {
+                e.target.classList.remove('highlighted');
+            }
+        });
+
+        document.addEventListener('change', function(e) {
+            if (e.target.classList.contains('highlighted')) {
+                e.target.classList.remove('highlighted');
+            }
+        });
+    </script>
+</body>
+</html>
+
